@@ -145,7 +145,15 @@ From the diff, answer two questions:
 - **Does this touch user-facing UI?** Templates, components, admin screens, public pages, e-mails — anything a person looks at. → step 2.
 - **Does this change the schema or core data models?** Migrations, model definitions, `schema.prisma`, `.sql` schema files, serializers, API response shapes. → step 4.
 
-No UI? Skip to step 3.
+No UI does not mean no visual. Pick the proof by the kind of change, and put it where `## Screenshots` would go:
+
+| Change | Visual proof |
+|---|---|
+| UI | step 2: annotated before/after collage; a GIF only for a multi-step or time-dependent flow |
+| Export or generated file (XML, CSV, GPC, PDF) | a ```` ```diff ```` block of 6–12 formatted lines of the produced file, before → after, only the elements that changed, plus a `field / before / after` table; a screenshot of the target program after import only when the import really ran |
+| Backend, pipeline, jobs, AI calls | a table of measured values before/after (counts, times, cost, states), or a short timeline of states (`time · what happened`, main vs branch, ≤6 rows each); a chart only for a real time series; never a GIF |
+
+Then go to step 3. The before side comes from the default branch: the same input run on `$BASE`, not a description of the old behaviour.
 
 ## 2. Screenshots
 
@@ -456,7 +464,11 @@ Counts of things, not a word total you cannot verify while writing:
 
 That lands around 150 words of body on a UI PR and 250 on a backend-only PR, captions and image markup excluded. Those numbers are the target the counts produce, not a gate to squeeze under.
 
-**What the budget never cuts.** Operational and migration risk, rollout or feature-flag behaviour, backward compatibility, security implications, known regressions, testing gaps. Those live in `Technical notes` and stay there however long they run — a PR whose longest section is its risk notes is correctly written. Trim narration, never review-critical facts.
+**One screen above the fold.** Everything above the first `<details>` stays at about 1,200 characters, image markup excluded. That part holds, in this order: the summary sentence, `## Needs from you` (only when the reviewer has to decide or do something: a decision, a post-merge step, a conflict with another PR, what was not verified; at most 3 one-line bullets, omit the section when empty), the visual proof (step 1 table), and one line on verification (`E2E in the app 5/5 paths, 12 400 tests, Codex clean, VM import pending`).
+
+**Long evidence goes into one collapsed block** at the end: `<details><summary>Details and verification</summary> … </details>`. Tables other skills require in the body (side effects, coverage, production measurements, `repro:` lines, review dispositions) belong there, verbatim; a collapsed block is still in the body. Decisions already made are stated once there, never repeated above.
+
+**What the budget never cuts.** Operational and migration risk, rollout or feature-flag behaviour, backward compatibility, security implications, known regressions, testing gaps. They are never cut: the ones the reviewer must act on go into `Needs from you`, one line each, and the full notes go into `Technical notes` inside the collapsed block, however long they run. Trim narration, never review-critical facts.
 
 Everything else: over budget means cut, not reformat.
 
@@ -546,7 +558,9 @@ Read the body back once and delete:
 4. Empty hedges and idioms.
 5. The last sentence, if it recaps or offers.
 
-Then three checks:
+Then four checks:
+
+- **Above the fold fits one screen:** count the characters before the first `<details>` (image markup excluded), e.g. `gh pr view <n> --json body --jq .body | awk '/<details>/{exit} {print}' | sed -E 's/!\[[^]]*\]\([^)]*\)//g' | wc -m`. Over ~1,200 means move evidence into the collapsed block, not reformat it.
 
 - **Captions match panels** in order and description. §2g fixed the panel order; the captions are written here, so this is the first point at which they can be compared.
 - **Each artifact appears once, under its own caption.** `COLLAGE_URL` and `FLOW_URL` are two different URLs — a body embedding one of them twice is the §2h variable bug, not a caption bug.
